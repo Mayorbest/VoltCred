@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltCred — Turn Verified Power Usage Into Bankable Credit</title>
+  <meta name="description" content="VoltCred bridges IoT smart energy telemetry and alternative credit scoring to unlock micro-credit and flexible energy financing for households and SMEs." />
+
+  <!-- Google Fonts: Space Grotesk, Inter, and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0B0F17',
+            surface: '#131A26',
+            surfaceElevated: '#192233',
+            voltGold: '#F59E0B',
+            voltAmber: '#EBC176',
+            voltEmerald: '#10B981',
+          },
+          boxShadow: {
+            'glow-amber': '0 0 40px -10px rgba(245, 158, 11, 0.25)',
+            'glow-emerald': '0 0 40px -10px rgba(16, 185, 129, 0.2)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle grid backdrop & range slider styling */
+    body {
+      background-color: #0B0F17;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .bg-grid-pattern {
+      background-size: 44px 44px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].volt-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1E293B;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].volt-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 3px solid #0B0F17;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].volt-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #EBC176;
+    }
+
+    input[type="range"].volt-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 3px solid #0B0F17;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .live-dot {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0B0F17]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400 transition group-hover:border-amber-400 group-hover:bg-amber-500/20">
+          <svg class="h-6 w-6" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 6L12.5 22L16.5 13.5H11.5L15.5 6H5Z" fill="#F59E0B" />
+            <path d="M16.5 22L23 8" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="23" cy="8" r="2.2" fill="#10B981" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display text-xl font-bold tracking-tight text-white">Volt<span class="text-amber-400">Cred</span></span>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-slate-400">Telemetry &amp; Credit</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#problem" class="transition hover:text-amber-400">The Credit Gap</a>
+        <a href="#simulator" class="transition hover:text-amber-400">Underwriting Engine</a>
+        <a href="#architecture" class="transition hover:text-amber-400">Architecture</a>
+        <a href="#use-cases" class="transition hover:text-amber-400">Use Cases</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3">
+        <a href="#simulator" class="hidden sm:inline-flex items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.06]">
+          Live Simulator
+        </a>
+        <button onclick="openSandboxModal()" class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-glow-amber transition hover:bg-amber-400 active:scale-[0.99]">
+          <span>Get Early Access</span>
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+        <!-- Mobile Menu Toggle -->
+        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="inline-flex md:hidden items-center justify-center rounded-xl border border-white/10 p-2.5 text-slate-300 hover:bg-white/5">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden border-t border-white/[0.08] bg-[#0B0F17] px-4 py-4 md:hidden">
+      <div class="flex flex-col space-y-3 text-sm font-medium text-slate-300">
+        <a href="#problem" onclick="toggleMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-amber-400">The Credit Gap</a>
+        <a href="#simulator" onclick="toggleMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-amber-400">Underwriting Engine</a>
+        <a href="#architecture" onclick="toggleMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-amber-400">Architecture</a>
+        <a href="#use-cases" onclick="toggleMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-amber-400">Use Cases</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-grid-pattern pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-white/[0.08]">
+    <!-- Subtle Ambient Radials -->
+    <div class="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-amber-500/10 blur-[120px]"></div>
+    <div class="pointer-events-none absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]"></div>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        
+        <!-- Left Copy Column -->
+        <div class="lg:col-span-6 space-y-7">
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-mono text-emerald-400">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 live-dot"></span>
+            <span>HARDWARE-VERIFIED UNDERWRITING INFRASTRUCTURE</span>
+          </div>
+
+          <h1 class="font-display text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+            Turn Verified Power Usage Into <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-400 bg-clip-text text-transparent">Bankable Credit.</span>
+          </h1>
+
+          <p class="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Millions of productive households and small businesses lack formal credit histories—yet they pay for electricity every week. VoltCred pairs non-invasive <span class="font-mono text-amber-300 text-sm">ESP32</span> energy metering with real-time behavioral telemetry to unlock instant working capital and flexible power financing.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-1">
+            <a href="#simulator" class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-glow-amber transition hover:bg-amber-400">
+              <span>Test Underwriting Engine</span>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </a>
+            <a href="#architecture" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#131A26] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white/25 hover:bg-[#192233]">
+              <span>Explore System Stack</span>
+            </a>
+          </div>
+
+          <!-- Trust / Spec Strip -->
+          <div class="grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-6">
+            <div>
+              <div class="font-mono text-xl font-bold text-white sm:text-2xl">&lt; 250ms</div>
+              <div class="text-xs text-slate-400">Cloud Telemetry Sync</div>
+            </div>
+            <div>
+              <div class="font-mono text-xl font-bold text-amber-400 sm:text-2xl">±0.8%</div>
+              <div class="text-xs text-slate-400">CT Clamp Precision</div>
+            </div>
+            <div>
+              <div class="font-mono text-xl font-bold text-emerald-400 sm:text-2xl">0 Collateral</div>
+              <div class="text-xs text-slate-400">Cashflow-Indexed Limits</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Smart Node & Credit Engine Preview Card -->
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl border border-white/[0.1] bg-[#131A26]/95 p-5 sm:p-6 shadow-2xl backdrop-blur-md">
+            <!-- Card Top Status Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+              <div class="flex items-center gap-3">
+                <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-semibold text-white">NODE // VC-ESP32-084A</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-400">
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 live-dot"></span> STREAMING
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-400">Commercial Cold-Room &amp; Retail Kiosk · Ikeja Grid</p>
+                </div>
+              </div>
+
+              <!-- Interactive Profile Switcher -->
+              <div class="inline-flex rounded-xl border border-white/[0.08] bg-[#0B0F17] p-1 text-xs font-mono">
+                <button id="btnProfileNormal" onclick="setHeroMode('normal')" class="rounded-lg bg-amber-500 px-2.5 py-1 font-semibold text-slate-950 transition">
+                  Steady Load
+                </button>
+                <button id="btnProfilePeak" onclick="setHeroMode('peak')" class="rounded-lg px-2.5 py-1 text-slate-400 transition hover:text-white">
+                  Peak + Streak
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Electrical Telemetry Grid -->
+            <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-xl border border-white/[0.06] bg-[#0B0F17] p-3.5">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Line Voltage</span>
+                <div class="mt-1 flex items-baseline gap-1 font-mono">
+                  <span id="heroVoltage" class="text-xl font-bold text-white">224.6</span>
+                  <span class="text-xs text-slate-400">V</span>
+                </div>
+                <span class="mt-1 block font-mono text-[10px] text-emerald-400">Nominal 50Hz</span>
+              </div>
+
+              <div class="rounded-xl border border-white/[0.06] bg-[#0B0F17] p-3.5">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">RMS Current</span>
+                <div class="mt-1 flex items-baseline gap-1 font-mono">
+                  <span id="heroCurrent" class="text-xl font-bold text-white">6.42</span>
+                  <span class="text-xs text-slate-400">A</span>
+                </div>
+                <span class="mt-1 block font-mono text-[10px] text-slate-400">PF 0.96</span>
+              </div>
+
+              <div class="rounded-xl border border-white/[0.06] bg-[#0B0F17] p-3.5">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Active Power</span>
+                <div class="mt-1 flex items-baseline gap-1 font-mono">
+                  <span id="heroPower" class="text-xl font-bold text-amber-400">1.38</span>
+                  <span class="text-xs text-amber-300/80">kW</span>
+                </div>
+                <span class="mt-1 block font-mono text-[10px] text-amber-400/80">Verified Draw</span>
+              </div>
+
+              <div class="rounded-xl border border-white/[0.06] bg-[#0B0F17] p-3.5">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Pay Streak</span>
+                <div class="mt-1 flex items-baseline gap-1 font-mono">
+                  <span id="heroConsistency" class="text-xl font-bold text-emerald-400">98.4</span>
+                  <span class="text-xs text-emerald-400/80">%</span>
+                </div>
+                <span id="heroStreakLabel" class="mt-1 block font-mono text-[10px] text-slate-400">14 Mo. Zero-Default</span>
+              </div>
+            </div>
+
+            <!-- Live Waveform / Load Sparkline Canvas -->
+            <div class="mt-4 rounded-xl border border-white/[0.06] bg-[#0B0F17] p-3.5">
+              <div class="mb-2 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>REAL-TIME LOAD SIGNATURE (CT-100A SENSOR)</span>
+                <span id="heroPacketId" class="text-emerald-400">PKT #4092 · VERIFIED</span>
+              </div>
+              <canvas id="telemetrySparkline" class="h-16 w-full rounded-lg"></canvas>
+            </div>
+
+            <!-- Dynamic VoltCred Trust Score Output -->
+            <div class="mt-4 rounded-xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-[#0B0F17] to-emerald-500/10 p-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">VoltCred Trust Score</span>
+                    <span id="heroTierBadge" class="rounded-md bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                      TIER A · ELIGIBLE
+                    </span>
+                  </div>
+                  <div class="mt-1 flex items-baseline gap-2 font-mono">
+                    <span id="heroScore" class="text-3xl font-bold text-white">785</span>
+                    <span class="text-sm text-slate-400">/ 850</span>
+                  </div>
+                </div>
+
+                <div class="sm:text-right border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
+                  <span class="text-xs text-slate-400">Pre-Approved Working Capital</span>
+                  <div id="heroCreditLimit" class="font-mono text-2xl font-bold text-amber-400">₦450,000</div>
+                  <span class="text-[11px] text-emerald-400 font-mono">Instant Smart-Relay Settlement</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem & Value Proposition ("The Invisible Credit Gap") -->
+  <section id="problem" class="py-20 sm:py-24 border-b border-white/[0.08]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-400">01 // The Invisible Credit Gap</span>
+        <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          Traditional banks see "thin files." VoltCred sees proof of economic activity.
+        </h2>
+        <p class="mt-4 text-base text-slate-300 sm:text-lg">
+          Every kilowatt-hour consumed by a neighbourhood cold-room, tailoring hub, or corner pharmacy is a verifiable signal of operating revenue and repayment discipline.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <!-- Card 1 -->
+        <div class="group rounded-2xl border border-white/[0.08] bg-[#131A26] p-7 transition hover:border-amber-500/40 hover:bg-[#161F2E]">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="mt-5 font-display text-xl font-bold text-white">Consistent Utility Discipline</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Regular prepaid token top-ups and uninterrupted energy replenishment mirror loan repayment behavior—long before a merchant ever opens a formal corporate bank account.
+          </p>
+          <div class="mt-5 border-t border-white/[0.06] pt-4 font-mono text-xs text-amber-400">
+            SIGNAL: Top-up cadence &amp; zero-arrear streaks
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="group rounded-2xl border border-white/[0.08] bg-[#131A26] p-7 transition hover:border-emerald-500/40 hover:bg-[#161F2E]">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="mt-5 font-display text-xl font-bold text-white">Tamper-Proof Hardware Telemetry</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Self-reported invoices can be forged; physical current draw cannot. Our ESP32 edge nodes capture signed RMS voltage, amperage, and load-factor curves directly at the distribution board.
+          </p>
+          <div class="mt-5 border-t border-white/[0.06] pt-4 font-mono text-xs text-emerald-400">
+            SIGNAL: Cryptographically signed kWh packets
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="group rounded-2xl border border-white/[0.08] bg-[#131A26] p-7 transition hover:border-amber-500/40 hover:bg-[#161F2E]">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-400">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h3 class="mt-5 font-display text-xl font-bold text-white">Instant Micro-Credit Underwriting</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Lenders and clean-energy financiers plug into VoltCred’s scoring API to underwrite inventory loans, solar-battery upgrades, or emergency overdrafts in seconds.
+          </p>
+          <div class="mt-5 border-t border-white/[0.06] pt-4 font-mono text-xs text-amber-400">
+            OUTCOME: Automated risk pricing &amp; disbursement
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Credit & Telemetry Simulator -->
+  <section id="simulator" class="py-20 sm:py-24 bg-[#0E131D] border-b border-white/[0.08]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">02 // Interactive Risk Sandbox</span>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Test the VoltCred Underwriting Engine
+          </h2>
+          <p class="mt-3 text-base text-slate-300">
+            Adjust real-world energy consumption and payment discipline parameters below to see how VoltCred computes creditworthiness and unlocks working capital.
+          </p>
+        </div>
+
+        <!-- Preset Scenario Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="applyPreset(45000, 68, 4)" class="rounded-xl border border-white/10 bg-[#131A26] px-3.5 py-2 font-mono text-xs text-slate-300 transition hover:border-amber-400/50 hover:text-white">
+            Starter Kiosk
+          </button>
+          <button onclick="applyPreset(180000, 86, 12)" class="rounded-xl border border-white/10 bg-[#131A26] px-3.5 py-2 font-mono text-xs text-slate-300 transition hover:border-amber-400/50 hover:text-white">
+            Growing Bakery
+          </button>
+          <button onclick="applyPreset(420000, 96, 22)" class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 font-mono text-xs text-amber-300 transition hover:bg-amber-500/20">
+            Cold-Storage Hub
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulator Main Grid -->
+      <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        
+        <!-- Left Sliders Panel -->
+        <div class="lg:col-span-7 space-y-6 rounded-2xl border border-white/[0.08] bg-[#131A26] p-6 sm:p-8">
+          
+          <!-- Slider 1: Monthly Energy Spend -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="spendSlider" class="text-sm font-semibold text-white">Monthly Verified Energy Spend</label>
+              <span id="spendOutput" class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-sm font-bold text-amber-400">₦180,000 / mo</span>
+            </div>
+            <input id="spendSlider" type="range" min="15000" max="600000" step="5000" value="180000" class="volt-slider" oninput="recalculateUnderwriting()" />
+            <div class="flex justify-between font-mono text-[11px] text-slate-400">
+              <span>₦15,000 (Micro-Home)</span>
+              <span>₦300,000 (SME)</span>
+              <span>₦600,000 (Light Industrial)</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Load Stability / Uptime -->
+          <div class="space-y-3 border-t border-white/[0.06] pt-6">
+            <div class="flex items-center justify-between">
+              <label for="stabilitySlider" class="text-sm font-semibold text-white">Load Stability &amp; Operating Uptime</label>
+              <span id="stabilityOutput" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-sm font-bold text-emerald-400">86%</span>
+            </div>
+            <input id="stabilitySlider" type="range" min="30" max="100" step="1" value="86" class="volt-slider" oninput="recalculateUnderwriting()" />
+            <div class="flex justify-between font-mono text-[11px] text-slate-400">
+              <span>30% (Erratic)</span>
+              <span>70% (Standard Shift)</span>
+              <span>100% (24/7 Continuous)</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: On-Time Top-Up Streak -->
+          <div class="space-y-3 border-t border-white/[0.06] pt-6">
+            <div class="flex items-center justify-between">
+              <label for="streakSlider" class="text-sm font-semibold text-white">On-Time Energy Top-Up Streak</label>
+              <span id="streakOutput" class="rounded-lg border border-white/15 bg-[#0B0F17] px-3 py-1 font-mono text-sm font-bold text-white">12 Months</span>
+            </div>
+            <input id="streakSlider" type="range" min="1" max="24" step="1" value="12" class="volt-slider" oninput="recalculateUnderwriting()" />
+            <div class="flex justify-between font-mono text-[11px] text-slate-400">
+              <span>1 Month</span>
+              <span>12 Months</span>
+              <span>24 Months</span>
+            </div>
+          </div>
+
+          <!-- Telemetry Weighting Breakdown -->
+          <div class="rounded-xl border border-white/[0.06] bg-[#0B0F17] p-4">
+            <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Scoring Factor Contribution</div>
+            <div class="mt-3 grid grid-cols-3 gap-3 text-center font-mono">
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-[11px] text-slate-400">Cashflow Velocity</div>
+                <div id="factorSpend" class="mt-0.5 text-sm font-bold text-amber-400">+142 pts</div>
+              </div>
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-[11px] text-slate-400">Load Regularity</div>
+                <div id="factorStability" class="mt-0.5 text-sm font-bold text-emerald-400">+172 pts</div>
+              </div>
+              <div class="rounded-lg bg-white/[0.03] p-2.5">
+                <div class="text-[11px] text-slate-400">Repayment Streak</div>
+                <div id="factorStreak" class="mt-0.5 text-sm font-bold text-white">+145 pts</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Underwriting Output Card -->
+        <div class="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-amber-500/30 bg-gradient-to-b from-[#161F2E] to-[#0B0F17] p-6 sm:p-8 shadow-glow-amber">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs uppercase tracking-widest text-slate-400">Underwriting Decision</span>
+              <span id="simRiskBadge" class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
+                TIER A · LOW RISK
+              </span>
+            </div>
+
+            <!-- Score Display & Progress Bar -->
+            <div class="mt-6">
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <span id="simScore" class="font-mono text-5xl font-bold tracking-tight text-white sm:text-6xl">759</span>
+                  <span class="font-mono text-lg text-slate-400"> / 850</span>
+                </div>
+                <span id="simPercentile" class="font-mono text-xs text-emerald-400">Top 14% SME Cohort</span>
+              </div>
+
+              <!-- Animated Score Gauge Bar -->
+              <div class="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-800/90 p-0.5">
+                <div id="simScoreBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 82%;"></div>
+              </div>
+              <div class="mt-1.5 flex justify-between font-mono text-[10px] text-slate-500">
+                <span>300 (Baseline)</span>
+                <span>580 (Tier C)</span>
+                <span>700 (Tier B)</span>
+                <span>750+ (Tier A)</span>
+              </div>
+            </div>
+
+            <!-- Unlocked Financial Metrics -->
+            <div class="mt-8 space-y-3">
+              <div class="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#0B0F17]/90 p-4">
+                <div>
+                  <div class="text-xs text-slate-400">Unlocked Working-Capital Limit</div>
+                  <div id="simLimit" class="mt-0.5 font-mono text-2xl font-bold text-amber-400">₦432,000</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-slate-400">Multiplier</div>
+                  <div id="simMultiplier" class="mt-0.5 font-mono text-sm font-semibold text-white">2.4x Monthly Spend</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-white/[0.08] bg-[#0B0F17]/90 p-3.5">
+                  <div class="text-xs text-slate-400">Suggested Pricing</div>
+                  <div id="simApr" class="mt-1 font-mono text-base font-bold text-emerald-400">2.8% / mo</div>
+                </div>
+                <div class="rounded-xl border border-white/[0.08] bg-[#0B0F17]/90 p-3.5">
+                  <div class="text-xs text-slate-400">Energy Overdraft Buffer</div>
+                  <div id="simEnergyBuffer" class="mt-1 font-mono text-base font-bold text-white">₦63,000</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-5 border-t border-white/[0.08]">
+            <button onclick="openSandboxModal()" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400">
+              <span>Simulate API Payload for This Profile</span>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- End-to-End System Architecture (3-Step Pipeline) -->
+  <section id="architecture" class="py-20 sm:py-24 border-b border-white/[0.08]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-400">03 // End-to-End System Architecture</span>
+        <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          From Copper Wire to Credit Line in Three Deterministic Stages
+        </h2>
+        <p class="mt-4 text-base text-slate-300">
+          Built as a resilient full-stack IoT and fintech pipeline—engineered to survive unstable grid conditions and intermittent cellular connectivity.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3">
+        
+        <!-- Step 01 -->
+        <div class="relative rounded-2xl border border-white/[0.08] bg-[#131A26] p-7">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-xs font-bold text-amber-400">STEP 01</span>
+            <span class="font-mono text-xs text-slate-400">EDGE HARDWARE</span>
+          </div>
+          <h3 class="mt-5 font-display text-xl font-bold text-white">ESP32 Smart Metering Node</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Split-core non-invasive CT current sensors and ZMPT101B voltage transformers sample AC waveforms at high frequency. Offline flash ring-buffers store telemetry during network drops and flush encrypted JSON packets upon reconnect.
+          </p>
+          <ul class="mt-5 space-y-2 border-t border-white/[0.06] pt-4 font-mono text-xs text-slate-300">
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> ESP32 Dual-Core + TLS 1.2</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Non-invasive clip-on installation</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Solid-state relay for automated cutoff/restore</li>
+          </ul>
+        </div>
+
+        <!-- Step 02 -->
+        <div class="relative rounded-2xl border border-white/[0.08] bg-[#131A26] p-7">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-bold text-emerald-400">STEP 02</span>
+            <span class="font-mono text-xs text-slate-400">CLOUD &amp; SCORING</span>
+          </div>
+          <h3 class="mt-5 font-display text-xl font-bold text-white">Firebase Telemetry &amp; Risk Engine</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Real-time Firebase ingestion streams normalize raw wattage into daily load curves, detect tamper anomalies, and evaluate repayment velocity against historical seasonal baselines to produce a dynamic 300–850 trust score.
+          </p>
+          <ul class="mt-5 space-y-2 border-t border-white/[0.06] pt-4 font-mono text-xs text-slate-300">
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Sub-second Firebase Realtime sync</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Anomaly &amp; bypass tamper detection</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Continuous cohort risk recalibration</li>
+          </ul>
+        </div>
+
+        <!-- Step 03 -->
+        <div class="relative rounded-2xl border border-white/[0.08] bg-[#131A26] p-7">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-xs font-bold text-amber-400">STEP 03</span>
+            <span class="font-mono text-xs text-slate-400">SETTLEMENT LAYER</span>
+          </div>
+          <h3 class="mt-5 font-display text-xl font-bold text-white">Instant Credit &amp; Energy Settlement</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Approved merchants draw instant inventory loans or emergency kWh overdrafts directly into their wallet. Automated micro-deductions on subsequent energy top-ups keep repayment effortless and default rates low.
+          </p>
+          <ul class="mt-5 space-y-2 border-t border-white/[0.06] pt-4 font-mono text-xs text-slate-300">
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Pay-as-you-top-up micro-repayments</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> RESTful Underwriting Webhook API</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Real-time merchant &amp; lender ledger</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases / Who It Serves -->
+  <section id="use-cases" class="py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">04 // Ecosystem Impact</span>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Built for Power-Dependent Merchants &amp; Forward-Looking Lenders
+          </h2>
+        </div>
+
+        <!-- Interactive Role Tabs -->
+        <div class="inline-flex rounded-xl border border-white/[0.1] bg-[#131A26] p-1.5">
+          <button id="tabMerchants" onclick="switchUseCase('merchants')" class="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition">
+            SMEs &amp; Artisans
+          </button>
+          <button id="tabLenders" onclick="switchUseCase('lenders')" class="rounded-lg px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white">
+            Lenders &amp; Clean-Energy Financiers
+          </button>
+        </div>
+      </div>
+
+      <!-- Use Case Panel: SMEs & Artisans -->
+      <div id="panelMerchants" class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-white/[0.08] bg-[#131A26] p-7">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-1 font-mono text-xs text-amber-400">
+            COLD-CHAIN &amp; RETAIL
+          </div>
+          <h3 class="mt-4 font-display text-2xl font-bold text-white">Never Lose Inventory to an Outage or Cash Crunch</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Frozen food vendors, pharmacies, and beverage depots rely on continuous refrigeration. VoltCred converts their steady compressor load profile into an instant energy overdraft and stock-restocking credit line.
+          </p>
+          <div class="mt-6 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5 font-mono">
+            <div>
+              <div class="text-lg font-bold text-white">24/7</div>
+              <div class="text-xs text-slate-400">Auto Power Overdraft</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-emerald-400">&lt; 5 mins</div>
+              <div class="text-xs text-slate-400">Credit Line Activation</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/[0.08] bg-[#131A26] p-7">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-400">
+            WORKSHOPS &amp; ARTISANS
+          </div>
+          <h3 class="mt-4 font-display text-2xl font-bold text-white">Grow From Diesel Generators to Financed Solar &amp; Equipment</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Tailoring hubs, welding fabricators, and barbershops build a portable VoltCred Trust Passport simply by operating their workshop—qualifying them for asset-financing without land titles or guarantors.
+          </p>
+          <div class="mt-6 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5 font-mono">
+            <div>
+              <div class="text-lg font-bold text-amber-400">Up to 3x</div>
+              <div class="text-xs text-slate-400">Monthly Spend Limit</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-white">Portable</div>
+              <div class="text-xs text-slate-400">Verified Credit Passport</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Use Case Panel: Lenders & Financiers -->
+      <div id="panelLenders" class="hidden mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-white/[0.08] bg-[#131A26] p-7">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-400">
+            MICROFINANCE &amp; DIGITAL LENDERS
+          </div>
+          <h3 class="mt-4 font-display text-2xl font-bold text-white">Underwrite Informal SMEs With Real-Time Telemetry</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Replace guesswork and costly field-agent audits with live IoT operating signals. Receive early-warning alerts if a borrower’s commercial power draw drops unexpectedly before a missed installment occurs.
+          </p>
+          <div class="mt-6 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5 font-mono">
+            <div>
+              <div class="text-lg font-bold text-emerald-400">-42%</div>
+              <div class="text-xs text-slate-400">Field Due-Diligence Cost</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-white">Live API</div>
+              <div class="text-xs text-slate-400">Behavioral Risk Webhooks</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/[0.08] bg-[#131A26] p-7">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-1 font-mono text-xs text-amber-400">
+            MINI-GRIDS &amp; SOLAR DEVELOPERS
+          </div>
+          <h3 class="mt-4 font-display text-2xl font-bold text-white">De-Risk PAYG Solar &amp; Increase Average Revenue Per User</h3>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            Identify your highest-performing commercial mini-grid customers and finance productive-use appliances (freezers, mills, pumps) that boost daytime kWh consumption while safeguarding repayment.
+          </p>
+          <div class="mt-6 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5 font-mono">
+            <div>
+              <div class="text-lg font-bold text-amber-400">+34%</div>
+              <div class="text-xs text-slate-400">Daytime Load Utilization</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-white">Smart Relay</div>
+              <div class="text-xs text-slate-400">Automated Escrow Control</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/[0.08] bg-[#080B12] py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-white/[0.08]">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400">
+              <svg class="h-4 w-4" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 6L12.5 22L16.5 13.5H11.5L15.5 6H5Z" fill="#F59E0B" />
+                <path d="M16.5 22L23 8" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="font-display text-lg font-bold text-white">Volt<span class="text-amber-400">Cred</span></span>
+          </div>
+          <p class="mt-2 max-w-md text-sm text-slate-400">
+            IoT-backed energy telemetry and alternative credit-scoring infrastructure turning verified electricity usage into financial inclusion.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 text-sm text-slate-400">
+          <a href="#problem" class="hover:text-amber-400 transition">The Credit Gap</a>
+          <a href="#simulator" class="hover:text-amber-400 transition">Simulator</a>
+          <a href="#architecture" class="hover:text-amber-400 transition">Architecture</a>
+          <button onclick="openSandboxModal()" class="text-amber-400 hover:text-amber-300 font-medium transition">
+            Request Sandbox API &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>&copy; <span id="currentYear"></span> VoltCred. All rights reserved.</p>
+        <p class="font-mono text-slate-400">
+          Designed &amp; Engineered by <span class="text-white font-semibold">Mayowa Ayeni (MayorB)</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive API / Hardware Sandbox Modal -->
+  <div id="sandboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-lg rounded-2xl border border-white/[0.12] bg-[#131A26] p-6 sm:p-8 shadow-2xl">
+      <button onclick="closeSandboxModal()" aria-label="Close modal" class="absolute right-4 top-4 rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[11px] text-amber-400">
+        SANDBOX &amp; HARDWARE PILOT
+      </div>
+      <h3 class="mt-3 font-display text-2xl font-bold text-white">Request VoltCred Sandbox Access</h3>
+      <p class="mt-2 text-sm text-slate-300">
+        Test our underwriting telemetry API or request an ESP32 smart-metering evaluation kit for your lending or mini-grid pilot.
+      </p>
+
+      <!-- Live JSON Preview Box -->
+      <div class="mt-4 rounded-xl border border-white/[0.08] bg-[#0B0F17] p-3.5 font-mono text-xs text-slate-300 overflow-x-auto">
+        <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1.5">
+          <span>LIVE UNDERWRITING PAYLOAD PREVIEW</span>
+          <button onclick="copyJsonPayload()" id="copyPayloadBtn" class="text-amber-400 hover:underline">Copy JSON</button>
+        </div>
+        <pre id="modalJsonPreview" class="text-emerald-400 leading-relaxed"></pre>
+      </div>
+
+      <form id="sandboxForm" onsubmit="submitSandboxRequest(event)" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Full Name / Organization</label>
+          <input type="text" required placeholder="e.g., Amina Yusuf — Meridian Microfinance" class="w-full rounded-xl border border-white/10 bg-[#0B0F17] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Work Email</label>
+          <input type="email" required placeholder="amina@company.com" class="w-full rounded-xl border border-white/10 bg-[#0B0F17] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400">
+          Request Sandbox Credentials
+        </button>
+      </form>
+
+      <!-- Custom Confirmation Message Box (Replaces alert) -->
+      <div id="sandboxSuccessMsg" class="hidden mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300">
+        <div class="font-semibold text-white">Sandbox Request Logged</div>
+        <p class="mt-1 text-xs text-emerald-200">
+          Thank you! Your VoltCred API sandbox key and ESP32 hardware specification sheet have been queued for dispatch.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // Set current year in footer
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    // --- Hero Live Telemetry Simulation ---
+    let heroMode = 'normal';
+    let packetCounter = 4092;
+    const sparklineData = [1.32, 1.36, 1.41, 1.38, 1.35, 1.40, 1.44, 1.39, 1.37, 1.42, 1.38, 1.41, 1.36, 1.39, 1.43, 1.38];
+
+    function setHeroMode(mode) {
+      heroMode = mode;
+      const btnNormal = document.getElementById('btnProfileNormal');
+      const btnPeak = document.getElementById('btnProfilePeak');
+
+      if (mode === 'normal') {
+        btnNormal.className = 'rounded-lg bg-amber-500 px-2.5 py-1 font-semibold text-slate-950 transition';
+        btnPeak.className = 'rounded-lg px-2.5 py-1 text-slate-400 transition hover:text-white';
+        document.getElementById('heroConsistency').textContent = '98.4';
+        document.getElementById('heroStreakLabel').textContent = '14 Mo. Zero-Default';
+        document.getElementById('heroScore').textContent = '785';
+        document.getElementById('heroTierBadge').textContent = 'TIER A · ELIGIBLE';
+        document.getElementById('heroCreditLimit').textContent = '₦450,000';
+      } else {
+        btnPeak.className = 'rounded-lg bg-amber-500 px-2.5 py-1 font-semibold text-slate-950 transition';
+        btnNormal.className = 'rounded-lg px-2.5 py-1 text-slate-400 transition hover:text-white';
+        document.getElementById('heroConsistency').textContent = '99.7';
+        document.getElementById('heroStreakLabel').textContent = '22 Mo. Verified Streak';
+        document.getElementById('heroScore').textContent = '824';
+        document.getElementById('heroTierBadge').textContent = 'TIER A+ · PRIME';
+        document.getElementById('heroCreditLimit').textContent = '₦880,000';
+      }
+    }
+
+    function drawSparkline() {
+      const canvas = document.getElementById('telemetrySparkline');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const minVal = heroMode === 'normal' ? 1.1 : 2.2;
+      const maxVal = heroMode === 'normal' ? 1.7 : 3.4;
+
+      // Gradient fill under curve
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
+      grad.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+
+      ctx.beginPath();
+      sparklineData.forEach((val, idx) => {
+        const x = (idx / (sparklineData.length - 1)) * width;
+        const normalized = Math.max(0.1, Math.min(0.9, (val - minVal) / (maxVal - minVal)));
+        const y = height - normalized * height;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Close path for area fill
+      ctx.lineTo(width, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    function tickHeroTelemetry() {
+      const baseV = heroMode === 'normal' ? 224.5 : 222.8;
+      const baseA = heroMode === 'normal' ? 6.4 : 12.6;
+      const v = (baseV + (Math.random() - 0.5) * 1.6).toFixed(1);
+      const a = (baseA + (Math.random() - 0.5) * 0.35).toFixed(2);
+      const kw = ((parseFloat(v) * parseFloat(a) * 0.96) / 1000).toFixed(2);
+
+      document.getElementById('heroVoltage').textContent = v;
+      document.getElementById('heroCurrent').textContent = a;
+      document.getElementById('heroPower').textContent = kw;
+
+      packetCounter += 1;
+      document.getElementById('heroPacketId').textContent = `PKT #${packetCounter} · VERIFIED`;
+
+      sparklineData.shift();
+      sparklineData.push(parseFloat(kw));
+      drawSparkline();
+    }
+
+    // --- Interactive Underwriting Calculator ---
+    let latestUnderwritingPayload = {};
+
+    function formatNaira(amount) {
+      return '₦' + Math.round(amount).toLocaleString('en-NG');
+    }
+
+    function applyPreset(spend, stability, streak) {
+      document.getElementById('spendSlider').value = spend;
+      document.getElementById('stabilitySlider').value = stability;
+      document.getElementById('streakSlider').value = streak;
+      recalculateUnderwriting();
+    }
+
+    function recalculateUnderwriting() {
+      const spend = parseInt(document.getElementById('spendSlider').value, 10);
+      const stability = parseInt(document.getElementById('stabilitySlider').value, 10);
+      const streak = parseInt(document.getElementById('streakSlider').value, 10);
+
+      // Update slider badges
+      document.getElementById('spendOutput').textContent = `${formatNaira(spend)} / mo`;
+      document.getElementById('stabilityOutput').textContent = `${stability}%`;
+      document.getElementById('streakOutput').textContent = `${streak} ${streak === 1 ? 'Month' : 'Months'}`;
+
+      // Deterministic alternative credit scoring algorithm (300 - 850 scale)
+      const baseScore = 300;
+      const spendPts = Math.round(Math.min(180, (spend / 600000) * 180));
+      const stabilityPts = Math.round(((stability - 30) / 70) * 200);
+      const streakPts = Math.round((streak / 24) * 170);
+
+      const totalScore = Math.min(850, Math.max(320, baseScore + spendPts + stabilityPts + streakPts));
+
+      document.getElementById('factorSpend').textContent = `+${spendPts} pts`;
+      document.getElementById('factorStability').textContent = `+${stabilityPts} pts`;
+      document.getElementById('factorStreak').textContent = `+${streakPts} pts`;
+      document.getElementById('simScore').textContent = totalScore;
+
+      // Gauge percentage
+      const gaugePct = Math.round(((totalScore - 300) / 550) * 100);
+      document.getElementById('simScoreBar').style.width = `${gaugePct}%`;
+
+      // Risk tier, multiplier, APR, and energy buffer
+      let tierText = 'TIER C · STARTER';
+      let badgeClasses = 'rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 font-mono text-xs font-semibold text-amber-300';
+      let multiplier = 1.2;
+      let apr = '4.2% / mo';
+      let percentile = 'Top 48% SME Cohort';
+
+      if (totalScore >= 750) {
+        tierText = 'TIER A · LOW RISK';
+        badgeClasses = 'rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-300';
+        multiplier = 2.5;
+        apr = '2.6% / mo';
+        percentile = 'Top 12% SME Cohort';
+      } else if (totalScore >= 640) {
+        tierText = 'TIER B · MODERATE';
+        badgeClasses = 'rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-xs font-semibold text-amber-300';
+        multiplier = 1.8;
+        apr = '3.4% / mo';
+        percentile = 'Top 29% SME Cohort';
+      }
+
+      const creditLimit = Math.round((spend * multiplier) / 1000) * 1000;
+      const energyBuffer = Math.round((spend * 0.35) / 500) * 500;
+
+      document.getElementById('simRiskBadge').textContent = tierText;
+      document.getElementById('simRiskBadge').className = badgeClasses;
+      document.getElementById('simLimit').textContent = formatNaira(creditLimit);
+      document.getElementById('simMultiplier').textContent = `${multiplier.toFixed(1)}x Monthly Spend`;
+      document.getElementById('simApr').textContent = apr;
+      document.getElementById('simEnergyBuffer').textContent = formatNaira(energyBuffer);
+      document.getElementById('simPercentile').textContent = percentile;
+
+      latestUnderwritingPayload = {
+        node_id: "VC-ESP32-084A",
+        telemetry_verified: true,
+        monthly_energy_spend_ngn: spend,
+        load_stability_pct: stability,
+        payment_streak_months: streak,
+        voltcred_score: totalScore,
+        risk_tier: tierText,
+        approved_credit_limit_ngn: creditLimit,
+        energy_overdraft_ngn: energyBuffer
+      };
+    }
+
+    // --- Use Case Tabs ---
+    function switchUseCase(role) {
+      const tabMerchants = document.getElementById('tabMerchants');
+      const tabLenders = document.getElementById('tabLenders');
+      const panelMerchants = document.getElementById('panelMerchants');
+      const panelLenders = document.getElementById('panelLenders');
+
+      if (role === 'merchants') {
+        tabMerchants.className = 'rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition';
+        tabLenders.className = 'rounded-lg px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white';
+        panelMerchants.classList.remove('hidden');
+        panelLenders.classList.add('hidden');
+      } else {
+        tabLenders.className = 'rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition';
+        tabMerchants.className = 'rounded-lg px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white';
+        panelLenders.classList.remove('hidden');
+        panelMerchants.classList.add('hidden');
+      }
+    }
+
+    // --- Sandbox Modal Controls ---
+    function openSandboxModal() {
+      const modal = document.getElementById('sandboxModal');
+      document.getElementById('modalJsonPreview').textContent = JSON.stringify(latestUnderwritingPayload, null, 2);
+      document.getElementById('sandboxSuccessMsg').classList.add('hidden');
+      document.getElementById('sandboxForm').classList.remove('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSandboxModal() {
+      const modal = document.getElementById('sandboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitSandboxRequest(event) {
+      event.preventDefault();
+      document.getElementById('sandboxForm').classList.add('hidden');
+      document.getElementById('sandboxSuccessMsg').classList.remove('hidden');
+    }
+
+    function copyJsonPayload() {
+      const text = document.getElementById('modalJsonPreview').textContent;
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = text;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempTextArea);
+
+      const btn = document.getElementById('copyPayloadBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => {
+        btn.textContent = 'Copy JSON';
+      }, 1800);
+    }
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      recalculateUnderwriting();
+      drawSparkline();
+      setInterval(tickHeroTelemetry, 2200);
+    });
+
+    window.addEventListener('resize', drawSparkline);
+  </script>
+</body>
+</html>
